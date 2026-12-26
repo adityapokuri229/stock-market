@@ -1,7 +1,7 @@
     // =================================================================
     // DATA & STATE
     // =================================================================
-    let START_CAPITAL = 1_000_000; // ₹10 Lakh default; overridden per-team at login if the judge set one
+    let START_CAPITAL = window.GAME_CONFIG.startingCapital; // overridden per-team at login if the judge set one
 
     let gameData = null;
     let currentTick = 0; // also the tick used for pricing during portfolio-building (pre-round) trades
@@ -155,8 +155,8 @@
         return match ? decodeURIComponent(match[1]) : null;
     }
     function clearLoginCookies() {
-        document.cookie = 'chakravyuh_team=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
-        document.cookie = 'chakravyuh_pass=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+        document.cookie = 'stockgame_team=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+        document.cookie = 'stockgame_pass=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
     }
 
     document.getElementById('login-btn').addEventListener('click', handleLogin);
@@ -169,8 +169,8 @@
     // rather than attempting this at plain top-level script execution.
     window.addEventListener('DOMContentLoaded', () => {
         initResizer();
-        const savedTeam = getCookie('chakravyuh_team');
-        const savedPass = getCookie('chakravyuh_pass');
+        const savedTeam = getCookie('stockgame_team');
+        const savedPass = getCookie('stockgame_pass');
         if (savedTeam && savedPass) {
             document.getElementById('team-name').value = savedTeam;
             document.getElementById('team-password').value = savedPass;
@@ -249,8 +249,8 @@
         }
 
         // Remember this login so a refresh doesn't require re-entering it.
-        setCookie('chakravyuh_team', team, LOGIN_COOKIE_DAYS);
-        setCookie('chakravyuh_pass', pass, LOGIN_COOKIE_DAYS);
+        setCookie('stockgame_team', team, LOGIN_COOKIE_DAYS);
+        setCookie('stockgame_pass', pass, LOGIN_COOKIE_DAYS);
 
         // Pick up this team's judge-configured starting capital, if any.
         if (window.firebaseGlue && window.firebaseGlue.getTeamCapital) {
@@ -468,7 +468,7 @@
         const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `chakravyuh_bundle_${currentTeam}_${gameData.meta.seed}.json`;
+        a.download = `stockgame_bundle_${currentTeam}_${gameData.meta.seed}.json`;
         a.click();
     }
 
@@ -482,7 +482,7 @@
     // (visual only -- the judge panel owns actual timing) so it survives a
     // refresh mid-countdown instead of restarting from 5:00.
     function syncPortfolioBuildDisplay() {
-        const PB_DURATION_SEC = 8 * 60;
+        const PB_DURATION_SEC = window.GAME_CONFIG.portfolioMinutes * 60;
         const pbEl = document.getElementById('pb-countdown');
         const remaining = Math.max(0, PB_DURATION_SEC - Math.floor((window.firebaseGlue.now() - livePhaseStartedAt) / 1000));
         if (remaining > 0) {
