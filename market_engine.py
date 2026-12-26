@@ -1,5 +1,5 @@
 """
-market_engine.py  --  stock market game price engine (v6)
+market_engine.py  --  Chakravyuh trading-game price engine (v6)
 ================================================================
 The full v5 stochastic model from the Developer Handover, extended to the
 12-name / 11-factor game and driven by the OFFICIAL content inputs:

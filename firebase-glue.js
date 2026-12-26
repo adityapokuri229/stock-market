@@ -1,14 +1,18 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import * as firebaseDb from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, push, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-import * as localDb from "./local-store.js";
-
-// Set in config.js. Without it, the game runs in demo mode: everything is kept
-// in this browser, so player and judge tabs work together on one computer.
-const firebaseConfig = window.GAME_CONFIG.firebase;
-export const demoMode = !firebaseConfig;
-const { getDatabase, ref, push, set, get, onValue } = demoMode ? localDb : firebaseDb;
+// Firebase configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyCgqu5sk6S1-R4BW3eMAJWBU5qg6bjHmfk",
+    authDomain: "chakravyuh-stock-market.firebaseapp.com",
+    databaseURL: "https://chakravyuh-stock-market-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "chakravyuh-stock-market",
+    storageBucket: "chakravyuh-stock-market.firebasestorage.app",
+    messagingSenderId: "298006582192",
+    appId: "1:298006582192:web:e5dd52ef7552178a4bbc75",
+    measurementId: "G-3RFQ6GLPBZ"
+};
 
 // Initialize Firebase only if config is provided
 let app, db, basePath = null;
@@ -18,7 +22,7 @@ let app, db, basePath = null;
 let authReady = Promise.resolve(false);
 
 try {
-    if (!demoMode) {
+    if (firebaseConfig.apiKey !== "AIzaSy_YOUR_API_KEY_HERE") {
         app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         authReady = signInAnonymously(getAuth(app))
@@ -28,9 +32,7 @@ try {
                 return false;
             });
     } else {
-        db = getDatabase();
-        authReady = Promise.resolve(true);
-        console.info("Demo mode: data stays in this browser. Add Firebase in config.js to play across devices.");
+        console.warn("Firebase config is empty. Running in offline/standalone mode.");
     }
 } catch (e) {
     console.error("Firebase initialization failed", e);

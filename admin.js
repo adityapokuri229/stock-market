@@ -1,6 +1,6 @@
 import { watchGame, watchGameState, setGameState, addTeam, watchTeams, resetGame, now } from './firebase-glue.js';
 
-const ADMIN_PASSWORD = window.GAME_CONFIG.adminPassword;
+const ADMIN_PASSWORD = "judge123";
 
 let gameData = null;
 let betas = null;
@@ -11,7 +11,7 @@ let weights = { R: 45, D: 25, H: 30 };
 let dirtyTeams = new Set();
 let isLive = false;
 let teamCredentials = {}; // team -> {password, startingCapital} | legacy password string
-const DEFAULT_STARTING_CAPITAL = window.GAME_CONFIG.startingCapital;
+const DEFAULT_STARTING_CAPITAL = 1_000_000;
 
 // Short display labels for the radar chart, one per window.scoring.FACTORS entry (same order).
 const RADAR_FACTOR_LABELS = ["Rates", "RegRisk", "Oil", "Inflation", "Geopolitics", "Semis", "ConsDisc", "InvConf", "TechDev", "Aero", "Health"];
@@ -236,7 +236,7 @@ const btnEndRound2 = document.getElementById("btn-end-round-2");
 const btnStartRound1 = document.getElementById("btn-start-round-1");
 const portfolioBuildTimer = document.getElementById("portfolio-build-timer");
 const liveGameClock = document.getElementById("live-game-clock");
-const PORTFOLIO_BUILD_DURATION_SEC = window.GAME_CONFIG.portfolioMinutes * 60;
+const PORTFOLIO_BUILD_DURATION_SEC = 8 * 60; // 8 minutes
 
 // The authoritative game/status fields, kept in sync via watchGameState (not just
 // written by this panel) -- so refreshing the judge's own browser mid-game re-syncs
@@ -291,7 +291,7 @@ function tickLiveDisplays() {
             portfolioBuildTimer.style.background = 'rgba(52,211,153,0.1)';
             if (!portfolioBuildPrompted) {
                 portfolioBuildPrompted = true;
-                if (confirm(window.GAME_CONFIG.portfolioMinutes + ' minutes are up! Start Round 1 now?\n\n(Click OK to start immediately, or Cancel to wait and click START ROUND 1 manually)')) {
+                if (confirm('⏱ 8 minutes are up! Start Round 1 now?\n\n(Click OK to start immediately, or Cancel to wait and click START ROUND 1 manually)')) {
                     startRound1();
                 }
             }
@@ -381,7 +381,7 @@ function setupListeners() {
 
     // Start Event (Portfolio Build phase)
     startEventBtn.addEventListener("click", () => {
-        if (confirm(`Start the event? This opens a ${window.GAME_CONFIG.portfolioMinutes}-minute Portfolio Building phase for all teams.`)) {
+        if (confirm("Start the event? This will open an 8-minute Portfolio Building phase for all teams.")) {
             startEventBtn.disabled = true;
             startEventBtn.textContent = 'SETTING UP...';
             portfolioBuildPrompted = false;
@@ -534,7 +534,7 @@ function setupListeners() {
         const blob = new Blob([csv], { type: "text/csv" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `stockgame_results_${gameData.meta.seed}.csv`;
+        a.download = `chakravyuh_results_${gameData.meta.seed}.csv`;
         a.click();
     });
 
